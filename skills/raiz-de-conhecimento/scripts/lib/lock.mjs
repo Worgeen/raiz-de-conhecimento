@@ -10,8 +10,10 @@ import { readSettings } from './setup.mjs';
 const ID = 'raiz-de-conhecimento';
 const SHELLS = ['Bash', 'PowerShell', 'Monitor'];
 const FILE_TOOLS = ['Write', 'Edit', 'MultiEdit', 'NotebookEdit'];
+const AGENTS = ['Agent', 'Task'];
 const SORT = /raiz\.mjs["']?\s+inbox\s+sort(?=\s|$)/;
 const REFUSAL = 'The AI can only add ideas to the inbox, with "raiz.mjs inbox add". Only "raiz.mjs inbox sort" takes ideas out, after a yes from the user. The complete library cannot be deleted or moved by the AI. If the user wants that, ask the user to do it in Windows Explorer or in a terminal.';
+const ONE_AGENT = 'The library works with one agent only. Do not start a subagent for this work: do it in this conversation.';
 
 const TEXT = {
   pt: {
@@ -110,9 +112,20 @@ function sortWindow(command, event, settings) {
   return answer('ask', planWindow(content, settings));
 }
 
+/** True if the task for a subagent names the library or its program. */
+function givesLibrary(prompt, library) {
+  if (/raiz\.mjs/i.test(prompt)) return true;
+  if (!library) return false;
+  const home = simplePath(path.resolve(library)).replace(/\/+$/, '');
+  const drive = home.replace(/^([a-z]):/, '/$1');
+  const said = prompt.replace(/[\\/]+/g, '/').toLowerCase();
+  return [home, drive].some((p) => said.split(p).slice(1).some((after) => !/^[\w-]/.test(after)));
+}
+
 function before(event, settings) {
   const { tool_name: tool, tool_input: input = {} } = event;
   if (tool === 'Skill') return isSkill(input.skill) && !isOpen(event.session_id) ? openWindow(event, settings) : null;
+  if (AGENTS.includes(tool)) return givesLibrary(String(input.prompt ?? ''), settings.library) ? refuse(ONE_AGENT) : null;
   if (FILE_TOOLS.includes(tool) && settings.library) {
     const file = simplePath(path.resolve(event.cwd ?? '.', input.file_path ?? input.notebook_path ?? ''));
     return file.startsWith(`${simplePath(path.resolve(settings.library, INBOX))}/`) ? refuse() : null;

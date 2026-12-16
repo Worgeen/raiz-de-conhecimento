@@ -13,9 +13,6 @@ import { smallLibrary, get, has, put, edit, leaf, rootCard } from './helpers.mjs
 const F = 'size/leaves/keep-files-short.md';
 const M = 'size/leaves/keep-maps-short.md';
 
-/** Issues that are not about the blind test: the test of these leaves is not the subject here. */
-const notBlind = (list) => list.filter((x) => !x.startsWith('error test '));
-
 function go(library, plan) {
   applyMove(library, plan);
   refreshMaps(library);
@@ -26,7 +23,7 @@ test('a plan changes nothing on disk', (t) => {
   const { library } = smallLibrary(t);
   const plan = planMove(library, F, 'size/leaves/short-files.md');
   assert.deepEqual(plan.moves, [[F, 'size/leaves/short-files.md']]);
-  assert.deepEqual(plan.edits.map((e) => e.file), [M, 'size/.tests/questions.json']);
+  assert.deepEqual(plan.edits.map((e) => e.file), [M]);
   assert.ok(has(library, F));
   assert.match(get(library, M), /\(keep-files-short\.md\)/);
 });
@@ -60,7 +57,7 @@ test('repairs the pointer of an outdated leaf', (t) => {
   put(library, 'size/leaves/new.md', leaf({ title: 'New' }));
   verify(library, ['size/leaves/new.md'], 'claude-code/x');
   retire(library, F, 'size/leaves/new.md');
-  assert.deepEqual(notBlind(go(library, planMove(library, 'size/leaves/new.md', 'size/leaves/newer.md'))), []);
+  assert.deepEqual(go(library, planMove(library, 'size/leaves/new.md', 'size/leaves/newer.md')), []);
   assert.match(get(library, F), /superseded_by: "newer\.md"/);
 });
 
@@ -79,7 +76,7 @@ test('renames a root, and links from other roots continue to work', (t) => {
   put(library, 'other/root.md', rootCard({ title: 'Other' }));
   put(library, 'other/leaves/a.md', leaf({ sources: [{ id: 'study', resource: '../../size/originals/study/parts/001.md', title: 'S', 'x-raiz-quote': 'Short files are read in full' }] }).replace('Keep it short.', 'See [x](../../size/leaves/keep-files-short.md).'));
   verify(library, ['other/leaves/a.md'], 'claude-code/x');
-  assert.deepEqual(notBlind(go(library, planMove(library, 'size', 'file-size'))), []);
+  assert.deepEqual(go(library, planMove(library, 'size', 'file-size')), []);
   assert.match(get(library, 'other/leaves/a.md'), /\(\.\.\/\.\.\/file-size\/leaves\/keep-files-short\.md\)/);
 });
 

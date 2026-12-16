@@ -2,10 +2,9 @@
 
 Start with `raiz start`. Show draft roots and pending conflicts to the user.
 
-Each task that changes a leaf or a root ends with these three steps:
+Each task that changes a leaf or a root ends with these two steps:
 - [ ] `raiz maps`
-- [ ] `raiz test --root <root>`: it says which questions are missing and which must be answered again, and prints the task for each tester. Add a question for each new leaf with `--add`. Start a new agent for each task, with that exact text. Save what it reached with `--answers`.
-- [ ] `raiz check --root <root>`: no errors, and no warning that starts with "The blind test".
+- [ ] `raiz check --root <root>`: no errors.
 
 ## Contents
 1. Add a source
@@ -20,13 +19,13 @@ Each task that changes a leaf or a root ends with these three steps:
 2. Collect web pages and videos with the skill `scraping-detalhado`, in a temporary folder.
 3. `raiz shelve`, with the file as it came. New version of a source: a new name and `--replaces <old source>`. The old one stays.
 4. Read each part. An idea that exists gets one more source in its leaf. A new idea gets a new leaf. Save the card of each part.
-5. Compare with a second AI (section 2, step 3) and confirm the changed leaves.
+5. Compare each changed leaf with its parts (section 2, step 3), and confirm it.
 
 ## 2. Correct a leaf
 1. Read the part in `sources`. The source decides, not your memory.
 2. Change the leaf. A change of meaning needs a new `generated` time and `status: "draft"`.
-3. Start a new agent that does not know this conversation: "Compare this leaf with the parts in its `sources`. Find a different meaning, a claim stronger than the source, or something that is not there. Do not change files."
-4. Correct the problems. If the correction changed the meaning, compare again with a new agent.
+3. Compare the leaf with the part, with the list in [create.md](create.md), step 7.
+4. Correct the problems.
 5. `raiz verify <leaf> --by claude-code/<model>`.
 
 If the user checked the leaf with the source in person, use `--by human:<name>`. Only then.

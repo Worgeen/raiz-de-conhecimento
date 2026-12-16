@@ -165,7 +165,7 @@ test('only the gate refuses a draft leaf and a part that is not finished', (t) =
   put(library, file, get(library, file).replace('"left_out": []', '"left_out": null'));
   refreshMaps(library);
   assert.deepEqual(codes(errors(library)), []);
-  assert.deepEqual(codes(errors(library, { gate: true })).sort(), ['draft', 'part', 'test']);
+  assert.deepEqual(codes(errors(library, { gate: true })).sort(), ['draft', 'part']);
 });
 
 test('the gate refuses a part that was read but has no leaf and no reason', (t) => {

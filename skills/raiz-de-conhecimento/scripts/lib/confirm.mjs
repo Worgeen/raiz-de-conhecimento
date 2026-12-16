@@ -34,7 +34,7 @@ export function verify(library, files, by) {
   return ready.map((r) => r.file);
 }
 
-/** A root becomes stable only when the gate has no errors. The gate includes the result of the blind test. */
+/** A root becomes stable only when the gate has no errors. */
 export function verifyRoot(library, id, by) {
   requireActor(by);
   refreshMaps(library);

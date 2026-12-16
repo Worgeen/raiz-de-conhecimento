@@ -7,7 +7,6 @@
 4. Leaf
 5. Card of a part
 6. Conflicts
-7. Blind test questions
 
 ## 1. Language and style
 - Leaves, `root.md` and the card of each part are in **English**, also when the source and the user use another language. Reason: the maps have one language, and English uses fewer tokens.
@@ -98,11 +97,3 @@ raiz card --root <root> --source <source> --from <file.json>
 5. No decision yet: add `x-raiz-conflict: {"state":"pending","note":"<both sides in one line>"}`.
 
 Newer does not mean correct. A new source with another number is a conflict until someone compares the two.
-
-## 7. Blind test questions
-For `raiz test --root <root> --add <file.json>`:
-```json
-[{"question":"Quantas linhas pode ter um arquivo para a IA?","leaf":"leaves/keep-files-under-100-lines.md"},
- {"question":"Qual banco de dados devo usar?","leaf":null}]
-```
-Use the words of a user, not the words of the title. `null`: the root has no answer, but the subject is near. The same question with another leaf replaces the old one.

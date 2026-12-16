@@ -12,7 +12,6 @@ import { refreshMaps } from './lib/maps.mjs';
 import { check } from './lib/check.mjs';
 import { search } from './lib/search.mjs';
 import { retire, verify, verifyRoot } from './lib/confirm.mjs';
-import { addQuestions, saveAnswers, testState, testerTasks } from './lib/blind.mjs';
 import { applyMove, planBranches, planMove } from './lib/move.mjs';
 import { addIdea, listIdeas, readPlan, sortIdeas, trashWarning } from './lib/inbox.mjs';
 import { takeShown } from './lib/state.mjs';
@@ -39,9 +38,6 @@ move <from> <to> [--yes]                move or rename a leaf, source or root
 move <r> --open-branches [--yes]        give each branch a folder and a map
 maps                                    make all maps again
 check [--root <r>] [--gate]             find errors
-test --root <r>                         what the blind test needs, and the text for each tester
-test --root <r> --add <file or ->       [{"question":"...","leaf":"leaves/a.md"},{"question":"...","leaf":null}]
-test --root <r> --answers <file or ->   [{"n":1,"reached":"leaves/a.md"},{"n":2,"reached":null}]
 search <words> [--root <r>] [--drafts]  search in all roots
 inbox [<idea>...]                       list the saved ideas, or show complete ones
 inbox add --by user|ai --words user|ai --why <one line> --from <file or ->
@@ -230,35 +226,6 @@ const COMMANDS = {
       const errors = issues.filter((i) => i.level === 'error').length;
       say(`${plural(errors, 'error')}, ${plural(issues.length - errors, 'warning')}.`);
       return errors ? 1 : 0;
-    },
-  },
-
-  test: {
-    options: { root: text, add: text, answers: text },
-    run(v, _, library) {
-      need(v, 'root');
-      if (v.add) addQuestions(library, v.root, readList(v.add, '[{"question":"...","leaf":"leaves/a.md"}]'));
-      if (v.answers) {
-        const r = saveAnswers(library, v.root, readList(v.answers, '[{"n":1,"reached":"leaves/a.md"}]'));
-        const name = (leaf) => leaf ?? 'not in the library';
-        say(`Passed: ${r.passed}. Failed: ${r.failed.length}.`, ...r.failed.map((q) => `${q.n}. ${q.question}\n  Expected: ${name(q.leaf)}. Reached: ${name(q.reached)}.`));
-        if (r.failed.length) say('Correct the description, x-raiz-use-when or the branch of the leaf, confirm it, then use a new tester. Do not copy the question into the map.');
-      }
-      const lib = scan(library);
-      const root = lib.roots.find((r) => r.id === v.root);
-      if (!root) throw new RaizError(`There is no root "${v.root}".`);
-      const s = testState(lib, root);
-      if (!s.due.length && !s.missing.length) {
-        say(`The blind test of ${v.root} is complete: ${plural(s.questions, 'question')}.`);
-        return 0;
-      }
-      if (s.missing.length) say('Missing:', ...s.missing.map((m) => `- ${m}`));
-      if (s.due.length) {
-        say('To answer:', ...s.due.map((q) => `- ${q.n}: ${q.why}`), '', 'Give each task to a new agent, without the expected answer:');
-        testerTasks(library, v.root, s.due).forEach((task, i) => say('', `Task ${i + 1}`, task));
-        say('', `Then: test --root ${v.root} --answers <file or -> [{"n":1,"reached":"leaves/a.md"},{"n":2,"reached":null}]`);
-      }
-      return 1;
     },
   },
 

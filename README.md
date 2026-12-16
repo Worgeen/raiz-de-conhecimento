@@ -8,7 +8,7 @@ A Claude Code plugin that works as the librarian of your second brain. You talk 
 |---|---|
 | "guarda isso" / "save this idea" | Saves your exact words in an inbox, with date, time and who wrote them |
 | "organiza a caixa de entrada" / "sort the inbox" | Shows where each idea can go, and moves it only after you say yes |
-| "cria uma raiz sobre..." / "study this and keep it" | Stores the complete source, writes one small file for each idea, and tests the result |
+| "cria uma raiz sobre..." / "study this and keep it" | Stores the complete source, writes one small file for each idea, and compares it with the source |
 | "o que eu já sei sobre..." / "what do I know about..." | Opens only the files that answer, and tells you the limits of the evidence |
 | "atualiza a raiz" / "update the root" | Adds a new source. If it conflicts with the old one, you decide |
 
@@ -16,7 +16,9 @@ A Claude Code plugin that works as the librarian of your second brain. You talk 
 
 A **root** is one subject. A **leaf** is one idea in one file, with the rule, the reason, the limits and an exact quote of the source. The complete source stays next to them and is never changed. Maps (`index.md`) lead an AI to the right leaf, so it reads little.
 
-Two tests protect each root: a script looks for errors, and a second AI that knows nothing about the work must find the right leaf for real questions. A root is not finished before both pass.
+Before a root is finished, Claude compares each leaf with the source, and a script looks for errors: a quote that is not in the source, a broken link, a part that was not read, a file that is too large.
+
+One agent does all the work. The skill never starts subagents, so it uses fewer tokens.
 
 ## Locks
 
@@ -24,6 +26,7 @@ They are code, not instructions that an AI can forget:
 
 - A window asks you before Claude opens the skill by itself.
 - A window shows the complete plan before ideas leave the inbox.
+- Claude cannot give work in the library to a subagent.
 - Claude cannot delete the inbox, its trash, or the library folder with the usual commands.
 
 A lock is a protection against mistakes, not a security system: a command written in an unusual way can pass. Keep a backup or use Git.

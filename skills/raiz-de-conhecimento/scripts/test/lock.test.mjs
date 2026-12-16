@@ -251,3 +251,29 @@ test('the hook file of the plugin calls the lock for each event', () => {
   assert.equal(hooks.PostToolUse[0].matcher, 'Skill');
   assert.ok(hooks.UserPromptExpansion);
 });
+
+test('a subagent cannot get work in the library, and other subagents are free', (t) => {
+  const { library, lock } = world(t);
+  const agent = (prompt, tool_name = 'Agent') => lock({ tool_name, tool_input: { description: 'x', prompt } });
+  const slashes = library.replaceAll('\\', '/');
+  for (const prompt of [
+    `Compare the leaves in ${library}`,
+    `Compare the leaves in "${slashes.toUpperCase()}/size/leaves"`,
+    `Read ${slashes.replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`)}/index.md`,
+    'Run node "x/scripts/raiz.mjs" search trava',
+  ]) {
+    for (const tool of ['Agent', 'Task']) {
+      const r = agent(prompt, tool);
+      assert.equal(r?.permissionDecision, 'deny', prompt);
+      assert.match(r.permissionDecisionReason, /one agent/i);
+    }
+  }
+  assert.equal(agent('Review the code in D:/Dev/app'), null);
+  assert.equal(agent(`Read ${slashes}-old/a.md`), null);
+  assert.equal(agent(undefined), null);
+});
+
+test('the hook file sends subagents to the lock', () => {
+  const { hooks } = JSON.parse(fs.readFileSync(new URL('../../../../hooks/hooks.json', import.meta.url), 'utf8'));
+  for (const tool of ['Agent', 'Task']) assert.match(tool, new RegExp(`^(${hooks.PreToolUse[0].matcher})$`));
+});

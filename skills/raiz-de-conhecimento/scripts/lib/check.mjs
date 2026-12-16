@@ -4,7 +4,6 @@ import path from 'node:path';
 import { LIMITS, RaizError, isName, sha256, tokens } from './util.mjs';
 import { parseLabels } from './labels.mjs';
 import { partUse, scan } from './library.mjs';
-import { testState } from './blind.mjs';
 import { leafProblems, replacement, rootProblems, time, validConfirmations } from './rules.mjs';
 import { STATES, isRead } from './card.mjs';
 import { buildMaps, oldMaps } from './maps.mjs';
@@ -86,18 +85,6 @@ function sourceState(lib, s, use, gate) {
   return list;
 }
 
-/** The blind test counts for a finished root, and for a root that wants to be finished. */
-function blindState(lib, root, gate) {
-  const { list, add } = collector();
-  if (!gate && root.labels.status !== 'stable') return list;
-  const { due, missing } = testState(lib, root);
-  const level = gate ? 'error' : 'warning';
-  const fix = `Run: test --root ${root.id}`;
-  if (due.length) add(level, 'test', root.file, `The blind test is not up to date: ${due.length} question${due.length === 1 ? '' : 's'} to answer.`, fix);
-  for (const m of missing) add(level, 'test', root.file, `The blind test is not complete. ${m}`, fix);
-  return list;
-}
-
 function mapSize(lib, file, content, add) {
   const lines = content.split('\n');
   const n = lines.length - 1;
@@ -169,7 +156,6 @@ export function check(library, { root, gate = false, now = Date.now() } = {}) {
       out.push(...leafProblems(lib, l, now).map((p) => ({ ...p, file: l.file })), ...leafState(lib, r, l, gate, now));
     }
     for (const s of r.sources) out.push(...sourceState(lib, s, use, gate));
-    out.push(...blindState(lib, r, gate));
   }
   return out
     .filter((i) => !root || i.file === 'index.md' || i.file === root || i.file.startsWith(`${root}/`))

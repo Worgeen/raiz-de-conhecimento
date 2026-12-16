@@ -4,7 +4,6 @@
   "part": { "tokens": 2000 },
   "search": { "results": 10, "parts": 3 },
   "name": { "characters": 60 },
-  "test": { "questions": 10, "withoutAnswer": 2, "perTester": 4 },
   "quote": { "minCharacters": 15 },
   "trash": { "files": 1000, "megabytes": 50 }
 }

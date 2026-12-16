@@ -29,7 +29,6 @@ import { shelve } from '../lib/shelve.mjs';
 import { describeParts } from '../lib/card.mjs';
 import { verify } from '../lib/confirm.mjs';
 import { refreshMaps } from '../lib/maps.mjs';
-import { addQuestions, saveAnswers } from '../lib/blind.mjs';
 
 export const PART_TEXT = '# Study\n\nShort files are read in full by the agent, and long files are not.\n\nMaps must be short and must point to the file.\n';
 export const QUOTES = { files: 'Short files are read in full by the agent', maps: 'Maps must be short and must point' };
@@ -68,8 +67,8 @@ export function leaf(over = {}, body = BODY) {
   );
 }
 
-/** One draft root, one source, two confirmed leaves, maps up to date. The blind test passed, if `tested`. */
-export function smallLibrary(t, { tested = true } = {}) {
+/** One draft root, one source, two confirmed leaves, maps up to date. */
+export function smallLibrary(t) {
   const dir = tempDir(t);
   const library = path.join(dir, 'lib');
   put(library, 'index.md', labelled({ okf_version: '0.3', title: 'Library', description: 'All knowledge.' }));
@@ -86,11 +85,6 @@ export function smallLibrary(t, { tested = true } = {}) {
   }, BODY.replace('Keep it short.', 'Point, as [short files](keep-files-short.md) do.')));
   verify(library, ['size/leaves/keep-files-short.md', 'size/leaves/keep-maps-short.md'], 'claude-code/checker');
   refreshMaps(library);
-  if (tested) {
-    const leaves = ['leaves/keep-files-short.md', 'leaves/keep-maps-short.md', null, null];
-    addQuestions(library, 'size', leaves.map((l, i) => ({ question: `Question ${i + 1}?`, leaf: l })));
-    saveAnswers(library, 'size', leaves.map((l, i) => ({ n: i + 1, reached: l })));
-  }
   return { dir, library };
 }
 

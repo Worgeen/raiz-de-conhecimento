@@ -56,7 +56,8 @@ Read the files in the second column before you start. They have the steps and th
 7. **In a project, write only the method.** The library stays private: its name, its paths and its roots do not go into project files or to a client.
 8. **Passwords, keys and secrets of clients stay out.** If a text has one, stop and ask.
 9. **Use commands for `.inbox/` and read the parts, not `.store/`.** A lock refuses other changes to the inbox.
-10. **After finished work, follow the `git` setting** that `raiz start` shows: `commit` = commit in the library folder, `ask` = ask first, `no` = nothing.
+10. **One agent does all the work.** Never start a subagent for the library, also not to read, compare or test. Reason: the user wants few tokens, and each summary between agents can lose a detail. A lock refuses it.
+11. **After finished work, follow the `git` setting** that `raiz start` shows: `commit` = commit in the library folder, `ask` = ask first, `no` = nothing.
 
 ## Save an idea
 
@@ -88,4 +89,4 @@ Open few files. The maps say where an idea is, so you do not need to read the fo
 - [ ] 5. Open the part in `sources` if exact words or numbers are important, or if the leaf is not sufficient.
 - [ ] 6. Answer, or apply the method in the project. In the chat, name the leaves that you used and the limits of the evidence.
 - [ ] 7. No answer: say that it is not in the library, and offer to study the subject.
-- [ ] 8. The answer was there, but the maps and the search did not lead to it: save the question with `raiz test --root <root> --add <file.json>` (`[{"question":"...","leaf":"leaves/a.md"}]`), and offer to correct the labels.
+- [ ] 8. The answer was there, but the maps and the search did not lead to it: offer to correct `description`, `x-raiz-use-when` or `x-raiz-keywords` of the leaf.

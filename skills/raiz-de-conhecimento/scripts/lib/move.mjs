@@ -6,7 +6,6 @@ import { RaizError, rename, requireName, writeFile } from './util.mjs';
 import { setLabels } from './labels.mjs';
 import { allLeaves, branchList, findLeaf, inLibrary, scan, sourceList } from './library.mjs';
 import { relativeLink, replaceLinks, resolveLink } from './markdown.mjs';
-import { questionFile, readQuestions } from './blind.mjs';
 
 const LEAF = /^([^/]+)\/leaves\/(?:([^/]+)\/)?([^/]+)\.md$/;
 const SOURCE = /^([^/]+)\/originals\/([^/]+)$/;
@@ -23,29 +22,6 @@ function mover(moves) {
     }
     return p;
   };
-}
-
-/** The questions of the blind test follow their leaves. In another root, they need a new test. */
-function questionEdits(lib, after) {
-  const lists = new Map();
-  for (const root of lib.roots) {
-    try {
-      lists.set(after(root.id), { root, before: readQuestions(lib.library, root.id), now: [] });
-    } catch {
-      // "check" reports a file that is not valid.
-    }
-  }
-  for (const [home, { root, before, now }] of lists) {
-    for (const q of before) {
-      const to = q.leaf === null ? null : after(`${root.id}/${q.leaf}`);
-      const other = to && lists.get(to.split('/')[0]);
-      if (!to || to.startsWith(`${home}/`) || !other) now.push(to?.startsWith(`${home}/`) ? { ...q, leaf: to.slice(home.length + 1), ...(typeof q.reached === 'string' && { reached: after(`${root.id}/${q.reached}`).slice(home.length + 1) }) } : q);
-      else other.now.push({ question: q.question, leaf: to.split('/').slice(1).join('/') });
-    }
-  }
-  return [...lists]
-    .filter(([, { before, now }]) => JSON.stringify(before) !== JSON.stringify(now))
-    .map(([home, { now }]) => ({ file: questionFile(home), text: `${JSON.stringify(now, null, 1)}\n` }));
 }
 
 function plan(lib, moves) {
@@ -80,7 +56,7 @@ function plan(lib, moves) {
       edits.push({ file: `${after(s.dir)}/source.json`, text: `${JSON.stringify({ ...s.card, replaces: path.posix.basename(after(old)) }, null, 2)}\n` });
     }
   }
-  return { moves, edits: [...edits, ...questionEdits(lib, after)] };
+  return { moves, edits };
 }
 
 export function planMove(library, fromGiven, toGiven) {

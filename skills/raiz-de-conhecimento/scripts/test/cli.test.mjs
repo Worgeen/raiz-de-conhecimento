@@ -73,28 +73,6 @@ test('start shows the settings, the general index, the drafts and the inbox in o
   assert.match(r.out, /inbox: 1 idea/i);
 });
 
-test('test shows the tasks, keeps the answers and says when the test is complete', (t) => {
-  const { dir, library } = smallLibrary(t, { tested: false });
-  const run = runner(put(dir, 'raiz.json', JSON.stringify({ library, language: 'pt-BR', human: 'ana', git: 'no' })));
-  let r = run('test', '--root', 'size');
-  assert.equal(r.code, 1);
-  assert.match(r.out, /2 more questions with an answer/);
-  const questions = ['leaves/keep-files-short.md', 'leaves/keep-maps-short.md', null, null].map((leaf, i) => ({ question: `Q${i + 1}?`, leaf }));
-  r = run('test', '--root', 'size', '--add', '-', { input: JSON.stringify(questions) });
-  assert.equal(r.code, 1);
-  assert.match(r.out, /Task 1/);
-  assert.match(r.out, /4\. Q4\?/);
-  assert.match(r.out, /--answers/);
-  r = run('test', '--root', 'size', '--answers', '-', { input: JSON.stringify(questions.map((q, i) => ({ n: i + 1, reached: i ? q.leaf : null }))) });
-  assert.equal(r.code, 1);
-  assert.match(r.out, /1\. Q1\?.*\n.*leaves\/keep-files-short\.md.*not in the library/);
-  r = run('test', '--root', 'size', '--answers', put(dir, 'a.json', '[{"n":1,"reached":"leaves/keep-files-short.md"}]'));
-  assert.equal(r.code, 0, r.all);
-  assert.match(r.out, /complete/);
-  assert.equal(run('test').code, 2);
-  assert.equal(run('test', '--root', 'size', '--add', '-', { input: 'x' }).code, 2);
-});
-
 test('the setup does not create a library in a folder with other files, and refuses bad choices', (t) => {
   const dir = tempDir(t);
   const run = runner(path.join(dir, 'raiz.json'));
@@ -134,11 +112,6 @@ test('a complete root, from an empty library to the gate', (t) => {
   put(library, 'size/leaves/keep-files-short.md', leaf());
   assert.equal(run('check', '--root', 'size', '--gate').code, 1);
   r = run('verify', 'size/leaves/keep-files-short.md', '--by', 'claude-code/checker');
-  assert.equal(r.code, 0, r.all);
-  assert.equal(run('verify', 'size/root.md', '--by', 'claude-code/checker').code, 2, 'no blind test yet');
-  const questions = ['leaves/keep-files-short.md', null, null].map((l, i) => ({ question: `Q${i + 1}?`, leaf: l }));
-  run('test', '--root', 'size', '--add', '-', { input: JSON.stringify(questions) });
-  r = run('test', '--root', 'size', '--answers', '-', { input: JSON.stringify(questions.map((q, i) => ({ n: i + 1, reached: q.leaf }))) });
   assert.equal(r.code, 0, r.all);
   r = run('check', '--root', 'size', '--gate');
   assert.equal(r.code, 0, r.all);

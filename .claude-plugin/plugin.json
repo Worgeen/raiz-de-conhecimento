@@ -1,6 +1,6 @@
 {
   "name": "raiz-de-conhecimento",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The librarian of your second brain: saves, sorts, finds and protects knowledge in small linked Markdown files.",
   "license": "MIT",
   "author": { "name": "Worgeen" },
