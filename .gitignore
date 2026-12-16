@@ -1,0 +1,9 @@
+# Only the plugin is public. Everything else in this folder stays on the computer.
+/*
+!/.claude-plugin/
+!/hooks/
+!/skills/
+!/.gitignore
+!/.gitattributes
+!/LICENSE
+!/README.md
